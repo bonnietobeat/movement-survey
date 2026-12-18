@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>木蔓服務設計需求確認</title>
+<meta name="claude:search" content="A service design discovery brief for a Pilates studio, made as a web page. The first pages explain the process and the current understanding of the studio's pain points; the later pages are a questionnaire with option cards, dropdowns and text fields, with priority questions marked. Answers save in the browser and can be copied out as text at the end. Calm near-white paper look with sans-serif headings and a soft green accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f3f5,#18191a);--paper:light-dark(#ffffff,#222324);--ink:light-dark(#262626,#ececed);--mute:light-dark(#6b6b6b,#a6a7aa);--line:light-dark(#e1e3e6,#3a3b3c);--olive:light-dark(#5f7f4f,#9dbb8a);--hl:#c1ff8c;--k:light-dark(#262626,#ececed)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16.5px/1.8 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;font-weight:700;letter-spacing:.01em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--olive);outline-offset:2px}
+mark{background:linear-gradient(transparent 55%,var(--hl) 55%);color:inherit;padding:0 2px}
+:root[data-theme=dark] mark{background:linear-gradient(transparent 55%,#4d5a22 55%)}
+.topbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}header{display:flex;align-items:center;gap:16px;padding:12px max(4vw,24px);flex-wrap:wrap}
+header b{font-family:Archivo,sans-serif;font-weight:800;font-size:14px;letter-spacing:.04em}
+header span{font-size:14px;color:var(--mute)}
+.bar{flex:1 1 160px;height:14px;background:var(--paper);border:1.5px solid var(--k);border-radius:999px;overflow:hidden;min-width:120px;padding:2px}
+.bar i{display:block;height:100%;min-width:8px;border-radius:999px;background:repeating-linear-gradient(-45deg,#c1ff8c 0 8px,#d4ffad 8px 16px);width:0;transition:width .4s cubic-bezier(.3,1.4,.6,1)}
+.pct{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
+nav{display:flex;gap:8px;overflow-x:auto;padding:4px max(4vw,24px) 12px;background:var(--bg)}
+nav button{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:999px;padding:0 18px;min-height:44px;font-size:15px;cursor:pointer;color:var(--mute)}
+nav button[aria-current=true]{background:#c1ff8c;border-color:#c1ff8c;color:#262626;font-weight:700}
+.wrap{max-width:820px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,16px) 24px}
+.paper{background:var(--paper);border:1px solid var(--line);border-radius:4px;padding:clamp(24px,4vw,48px);box-shadow:0 1px 0 var(--line)}
+.eyebrow{font-size:14px;color:var(--mute);margin:0 0 10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.eyebrow b{color:var(--olive);font-weight:700}
+.paper h1{margin:0 0 6px;font-size:clamp(26px,3.4vw,34px);line-height:1.35}
+.paper h2{margin:0 0 16px;font-size:clamp(22px,2.8vw,28px);line-height:1.45}
+.paper h3{margin:0 0 4px;font-size:18px}
+.paper p{margin:0 0 14px}
+.lead{font-size:18px}
+.sub{color:var(--mute);font-size:15px}
+.cover{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:28px;align-items:start}
+.logo{margin:0;width:160px}.logo img{display:block;width:100%;aspect-ratio:1;border-radius:4px}
+.steps{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:0;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:32px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px dashed var(--line)}
+.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;border:1px solid var(--olive);color:var(--olive);display:grid;place-items:center;font-size:14px;font-weight:700;margin-top:2px}
+.steps b{display:block}.steps small{display:block;font-size:13px;color:var(--olive);font-weight:700;margin:-2px 0 4px}
+.collect{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.collect li{border:1px solid var(--line);border-radius:999px;padding:2px 14px;font-size:15px;background:var(--bg)}
+.pains{display:grid;gap:0;margin:8px 0 18px}
+.pain{padding:16px 0;border-top:1px solid var(--line)}
+.pain h3{display:flex;gap:10px;align-items:baseline}
+.pain h3 small{font-family:"Noto Sans TC",sans-serif;font-size:13px;color:var(--olive);font-weight:700;flex:none}
+.pain p{margin:0}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.role{border:1px solid var(--line);border-radius:4px;padding:16px;background:var(--bg)}
+.role dl{margin:8px 0 0;display:grid;gap:6px;font-size:15px}
+.role dt{font-size:13px;color:var(--olive);font-weight:700}
+.role dd{margin:0}
+.metric{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:0}
+.metric li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:14px 0;border-top:1px solid var(--line)}
+.metric b{font-weight:700}
+.metric span{color:var(--mute);font-size:15px}
+.road{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:0}
+.road li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:14px;padding-bottom:18px;position:relative}
+.road li::before{content:"";width:14px;height:14px;border-radius:50%;border:2px solid var(--olive);background:var(--paper);margin:6px 0 0 6px;position:relative;z-index:1}
+.road li::after{content:"";position:absolute;left:12px;top:22px;bottom:0;border-left:2px solid var(--line)}
+.road li:last-child::after{display:none}
+.road li.on::before{background:var(--olive)}
+.road small{display:block;color:var(--mute);font-size:14px}
+.road em{font-style:normal;font-size:14px;color:var(--olive)}
+.fb{border-top:1px solid var(--line);padding-top:18px;margin-top:8px}
+.fb label{font-weight:700;display:block;margin-bottom:6px;font-size:15px}
+.fb textarea{width:100%;min-height:72px;border:1px solid var(--line);border-radius:4px;background:var(--bg);font-size:16px;padding:10px;resize:vertical}
+.go{background:var(--k);color:var(--paper);border:0;border-radius:6px;padding:0 32px;font-size:17px;font-weight:700;cursor:pointer;min-height:56px;min-width:200px;margin-top:8px}
+.list{margin:0 0 16px;padding:0;list-style:none}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;border-top:1px solid var(--line);padding:10px 0}
+.list li span{color:var(--mute);font-size:15px}
+.shead{margin-bottom:8px}
+.shead h2{margin:0}
+.shead p{margin:6px 0 0;color:var(--mute);font-size:15px}
+.q{border-top:1px solid var(--line);padding:24px 0}
+.q h3{margin:0 0 4px;font-family:"Noto Sans TC",sans-serif;font-size:17.5px;line-height:1.6;font-weight:700}
+.q h3 em{font-style:normal;color:var(--olive);margin-right:10px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.kind,.key{display:inline-block;font-size:13px;border:1px solid var(--line);border-radius:999px;padding:0 10px;color:var(--mute)}
+.key{border-color:transparent;background:var(--hl);color:#262626;font-weight:700}
+.hint{border-left:3px solid var(--olive);padding:4px 0 4px 14px;font-size:15px;margin-top:14px;color:var(--mute)}
+.hint b{margin-right:6px;color:var(--olive)}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px 14px;min-height:48px;cursor:pointer;font-size:16px}
+.opt:hover{border-color:#9ee35f}
+.opt .mk{flex:none;width:20px;height:20px;border:1.5px solid var(--mute);border-radius:4px;margin-top:4px;display:grid;place-items:center;font-size:13px;font-weight:900;color:#fff}
+.opt[data-t=single] .mk{border-radius:50%}
+.opt small{display:block;font-size:14px;color:var(--mute);margin-top:2px}
+.opt[aria-pressed=true]{border-color:#9ee35f;background:rgba(193,255,140,.28)}
+.opt[aria-pressed=true] .mk{background:var(--k);border-color:var(--k);color:#c1ff8c}
+.opt[aria-pressed=true] .mk::after{content:"";width:5px;height:10px;border:solid #c1ff8c;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.opt:focus{outline:none}.opt:focus-visible{outline:2px solid #9ee35f;outline-offset:2px}
+.opt[data-t=single][aria-pressed=true] .mk::after{content:"";width:8px;height:8px;border-radius:50%;background:#c1ff8c}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .opt{width:auto}
+.txt,.sel{width:100%;font-size:16px;border:1px solid var(--line);border-radius:4px;background:var(--paper);padding:10px 12px;min-height:46px}
+textarea.txt{min-height:96px;resize:vertical}
+.sel{appearance:none;padding-right:40px;background:var(--paper) linear-gradient(45deg,transparent 50%,currentColor 50%) right 20px center/7px 7px no-repeat;cursor:pointer}
+.sel{background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(-45deg,transparent 50%,currentColor 50%);background-position:right 20px center,right 14px center;background-size:7px 7px;background-repeat:no-repeat}
+.sel option{color:#262626;background:#fff}
+.other{margin-top:10px}
+.other label,.fld label{font-size:14px;font-weight:700;display:block;margin-bottom:4px}
+.flds{display:grid;gap:14px}
+.mx{display:grid;gap:12px}
+.mx div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
+.tbl{overflow-x:auto}
+.tbl table{border-collapse:collapse;width:100%;min-width:520px}
+.tbl th{font-size:14px;text-align:left;border-bottom:1px solid var(--line);padding:6px;color:var(--mute);font-weight:700}
+.tbl td{padding:4px}
+.tbl input{width:100%;border:1px solid var(--line);border-radius:4px;background:var(--paper);font-size:16px;padding:6px 8px;min-height:42px}
+.pager{position:sticky;bottom:0;z-index:4;display:flex;justify-content:space-between;align-items:center;gap:16px;margin:0;padding:14px max(calc((100% - 820px)/2 + max(4vw,16px)),24px) max(14px,env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.pager button{border:1px solid var(--k);background:var(--paper);padding:0 28px;min-height:52px;min-width:150px;border-radius:6px;font-weight:700;cursor:pointer;font-size:16.5px}
+.pager .nx{background:var(--k);color:var(--paper)}
+.pager .nx::after{content:"  →"}.pager [data-step="-1"]::before{content:"←  "}
+.saved{font-size:13px;color:var(--mute);text-align:center;padding:4px 16px 16px;margin:0}
+.done textarea{width:100%;min-height:260px;font-size:14px;border:1px solid var(--line);border-radius:4px;padding:12px;background:var(--bg);font-family:ui-monospace,Menlo,monospace}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.acts button{background:var(--k);color:var(--paper);border:0;border-radius:6px;padding:0 28px;font-weight:700;min-height:52px;min-width:180px;cursor:pointer;font-size:16.5px}
+.acts .ghost{background:var(--paper);color:var(--ink);border:1px solid var(--k)}
+.msg{font-weight:700;min-height:1.6em;color:var(--olive)}
+
+.grp{font-size:14px!important;color:var(--olive);letter-spacing:.08em;margin:28px 0 0!important;padding-bottom:6px;border-bottom:2px solid var(--hl)}
+.toast{position:fixed;right:24px;bottom:96px;z-index:9;background:var(--k);color:var(--paper);font-size:14px;font-weight:700;padding:8px 16px;border-radius:999px;opacity:0;transform:translateY(6px);transition:.25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.navsel{display:none;width:100%;align-items:center;gap:10px;font-size:14px;color:var(--mute)}
+.navsel span{flex:none}
+.rev{border-top:1px solid var(--line);padding:18px 0}
+.revh{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.revh h3{margin:0;font-size:18px}.revh small{font-weight:400;color:var(--mute);font-size:14px;margin-left:10px}
+.back{border:1px solid var(--k);background:var(--paper);border-radius:6px;min-height:44px;padding:0 16px;font-weight:700;cursor:pointer;flex:none}
+.rev dl{margin:0;display:grid;gap:4px}.rev dt{font-size:14px;color:var(--mute);margin-top:8px}.rev dd{margin:0}.rev dd.empty{color:var(--mute);font-size:14px}
+.raw{margin-top:18px}.raw summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+
+/* ---- motion & layout polish ---- */
+p,li,dd,.opt,.hint,.pain p{text-wrap:pretty;line-break:strict}
+h1,h2,h3,b{text-wrap:balance}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1);opacity:1}}
+@keyframes drawX{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes drawY{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(193,255,140,.9)}50%{box-shadow:0 0 0 8px rgba(193,255,140,0)}}
+.anim>*{animation:rise .55s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0)*70ms)}
+.paper h2{position:relative;padding-top:14px}
+.paper h2::before{content:"";position:absolute;top:0;left:0;width:28px;height:4px;border-radius:2px;background:var(--hl)}
+.cover h1{font-size:clamp(28px,3.8vw,38px);letter-spacing:.02em}
+/* process: horizontal timeline on wide screens */
+.steps li{animation:rise .5s both;animation-delay:calc(.25s + var(--s,0)*140ms)}
+.steps li::before{animation:pop .45s both;animation-delay:calc(.3s + var(--s,0)*140ms)}
+.steps li:first-child::before{background:var(--hl);border-color:var(--k);color:var(--k);animation:pop .45s .3s both,pulse 2.2s 1.2s 2}
+@media(min-width:760px){
+ .steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;position:relative;padding-top:4px}
+ .steps::before{content:"";position:absolute;left:14px;right:14px;top:18px;height:2px;background:repeating-linear-gradient(90deg,var(--olive) 0 6px,transparent 6px 11px);transform-origin:left;animation:drawX .9s .3s cubic-bezier(.4,0,.2,1) both}
+ .steps li{grid-template-columns:minmax(0,1fr);align-content:start;align-self:start;gap:10px;border-top:0;padding:0;font-size:15px;line-height:1.7}
+ .steps li::before{position:relative;z-index:1;background:var(--paper)}
+ .steps b{font-size:16.5px;margin-bottom:0}.steps li>div{display:grid;grid-template-rows:auto 1.6em auto}
+}
+.collect li{animation:pop .4s both;animation-delay:calc(.9s + var(--s,0)*60ms)}
+/* pains as cards */
+.pains{grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.pain{border:1px solid var(--line);border-radius:6px;padding:16px 18px;background:var(--bg);animation:rise .5s both;animation-delay:calc(.15s + var(--s,0)*80ms);transition:transform .2s,border-color .2s}
+.pain:hover{transform:translateY(-2px);border-color:var(--olive)}
+.pain h3{flex-direction:column;gap:4px;font-size:17px;line-height:1.5;margin-bottom:6px}
+.pain h3 small{background:var(--hl);color:#262626;border-radius:999px;padding:0 10px;font-size:12px;line-height:1.8}
+.pain p{font-size:15px;line-height:1.75}
+.role{animation:rise .5s both;animation-delay:calc(.15s + var(--s,0)*90ms);border-top:4px solid var(--hl);transition:transform .2s}
+.role:hover{transform:translateY(-2px)}
+.metric li{animation:rise .5s both;animation-delay:calc(.15s + var(--s,0)*90ms)}
+.metric b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--hl);border:1.5px solid var(--k);margin-right:10px;vertical-align:middle}
+/* roadmap: dots pop, line draws downward */
+.road li{animation:rise .5s both;animation-delay:calc(.2s + var(--s,0)*180ms)}
+.road li::before{animation:pop .4s both;animation-delay:calc(.3s + var(--s,0)*180ms)}
+.road li::after{transform-origin:top;animation:drawY .35s both;animation-delay:calc(.45s + var(--s,0)*180ms)}
+.road li.on::before{background:var(--hl);border-color:var(--k);animation:pop .4s .3s both,pulse 2.2s 1.2s 3}
+.road li.on b{background:linear-gradient(transparent 55%,var(--hl) 55%)}
+.list li{animation:rise .45s both;animation-delay:calc(.15s + var(--s,0)*70ms)}
+.go{transition:transform .15s}.go:hover{transform:translateY(-2px)}
+.opt{transition:border-color .15s,background .15s,transform .1s}.opt:active{transform:scale(.99)}
+.opt[aria-pressed=true] .mk{animation:pop .25s both}
+.tbl .sel{min-height:42px;padding:6px 32px 6px 8px;background-position:right 16px center,right 10px center}
+nav button{transition:background .2s,border-color .2s,color .2s}
+.topbar{position:sticky}.topbar header{transition:max-height .25s,padding .25s,opacity .2s;max-height:140px;overflow:hidden}
+.topbar.compact header{opacity:0;pointer-events:none;max-height:0;padding-top:0;padding-bottom:0}
+.topbar.compact nav{padding-top:8px;padding-bottom:8px}
+.topbar.compact nav button{min-height:34px;padding:0 14px;font-size:14px}
+.topbar::after{content:"";position:absolute;left:0;bottom:-1px;height:3px;width:var(--p,0%);background:var(--hl);opacity:0;transition:opacity .2s,width .4s}
+.topbar.compact::after{opacity:1}
+.q:has(.opt[data-other][aria-pressed=false]) .other{display:none}.other{animation:rise .3s both}
+.islogo{height:26px;width:auto;display:block;flex:none}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .islogo{filter:invert(1)}}:root[data-theme=dark] .islogo{filter:invert(1)}
+.infobox{border:1px solid var(--line);border-left:4px solid var(--hl);border-radius:6px;background:var(--bg);padding:16px 20px;margin:16px 0 8px}
+.infobox h3{margin:0 0 2px;font-size:16.5px}.infobox .sub{margin:0 0 8px;font-size:14px}
+.infobox ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px}
+.infobox li{display:grid;grid-template-columns:72px minmax(0,1fr);gap:10px}.infobox li b{color:var(--olive);font-size:14px}
+@media(max-width:640px){.infobox li{grid-template-columns:minmax(0,1fr);gap:0}}
+.q h3{margin-bottom:12px;display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:start;text-wrap:pretty}.q h3 em{margin:1px 0 0}.q h3 .qb{text-wrap:pretty}.q h3:not(:has(em)){display:block}.q h3 .tags{display:inline-flex;margin:0 0 0 10px;gap:6px;font-weight:400;vertical-align:2px;white-space:nowrap}.q h3 .kind,.q h3 .key{line-height:1.7}
+.secp{font-size:14px;font-weight:700;color:var(--mute);white-space:nowrap}
+.q h3 em{display:inline-flex;align-items:center;justify-content:center;gap:4px;line-height:1;min-width:44px;height:26px;border-radius:999px;border:1.5px solid var(--line);font-size:14px;padding:0 8px;transition:background .25s,border-color .25s;vertical-align:2px}
+.q.ok h3 em{background:var(--hl);border-color:var(--k);color:var(--k)}
+.q.ok h3 em::after{content:"✓";font-size:13px}
+.q{transition:background .3s}
+@media(max-width:640px){.secp{display:none}.tbl{overflow:visible}.tbl table{min-width:0;display:block}.tbl thead{display:none}.tbl tbody{display:grid;gap:10px}.tbl tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 10px;border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--bg)}.tbl tr::before{content:attr(data-r);grid-column:1/-1;font-size:13px;font-weight:700;color:var(--olive)}.tbl td{display:block;padding:0}.tbl td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mute);margin-bottom:2px}nav{gap:6px;padding:2px 16px 10px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav button{min-height:36px;padding:0 12px;font-size:13px}.toast{right:16px;bottom:90px}.cover{grid-template-columns:minmax(0,1fr)}.logo{width:110px;order:-1}.mx div,.metric li{grid-template-columns:minmax(0,1fr);gap:2px}.pager button{flex:1;min-width:0;padding:0 14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast" role="status" aria-live="polite">已自動儲存</div>
+<div class="topbar" id="topbar"><header><img class="islogo" src="is-logo.png" alt="Inner Seed"><span>木蔓體感皮拉提斯｜需求確認</span><div class="bar" aria-hidden="true"><i id="prog"></i></div><span class="pct" id="pct">0%</span></header>
+<nav id="nav" aria-label="章節"></nav></div>
+<main id="main"><div class="form"><p>載入中…</p></div></main>
+<script>
+{
+const O=(t,s)=>({t,s:s===1?undefined:s,other:s===1});
+const SECTIONS=[
+{id:'s0',name:'基本資料與決策',en:'Basics',intro:'營運規模與決策權責。',qs:[
+ {id:'q0_1',n:'0-1',t:'各館基本資料',k:'table',cols:['館別',{t:'用途',opts:['上課','培訓','上課＋培訓']},{t:'行政人數',num:1},{t:'老師人數',num:1}],rows:5},
+ {id:'q0_2',key:1,n:'0-2',t:'下列事項的最終決策者',k:'matrix',rows:['系統導入範圍','新品牌方向','預算'],opts:['Rossa','Rossa 與先生共同決定','各館主管','其他（請於下方說明）'],hint:'後續會議將邀請決策者出席，以減少往返確認。'},
+ {id:'q0_2o',n:'',t:'其他說明',k:'text',short:1},
+ {id:'q0_3',key:1,n:'0-3',t:'一年內最希望達成的改變（排序前三名）',k:'rank',opts:['減少同事事事請示','縮短新行政上手時間','學生自行預約','老師堂數與業績自動計算','四館各自獨立運作','建立自有生活品牌','其他（請於下方說明）'],hint:'排序結果將作為規劃優先順序的依據。'},
+ {id:'q0_3o',n:'',t:'其他說明',k:'text',short:1}
+]},
+{id:'s1',name:'教室營運與系統',en:'Operations',intro:'日常營運的現行做法與耗時環節。請依現況填寫，無須預設系統功能。',qs:[
+ {k:'group',t:'現況數據'},
+ {id:'q1_1',key:1,n:'1-1',t:'現況數據估算',k:'fields',f:['老師堂數核對（每半月）：投入人數與總時數','新行政可獨立作業所需時間','同事每週請示您決策的次數'],ph:'例：2 人，各半天／尚未統計',hint:'概估即可，將作為成效比較的基準值。'},
+ {id:'q1_2',n:'1-2',t:'同事最常請示您的事項',k:'multi',opts:[O('排課、調課'),O('請假、補課'),O('退費、延期、轉讓'),O('老師換班、代課'),O('行銷活動、優惠'),O('其他',1)]},
+ {id:'q1_2s',n:'1-3',t:'學生透過 LINE 最常詢問的問題（1–3 項）',k:'fields',f:['問題 1','問題 2','問題 3'],ph:'例：本週空位、剩餘堂數',hint:'作為學生端痛點與自動回覆設計的參考。'},
+ {k:'group',t:'預約'},
+ {id:'q1_3',n:'1-4',t:'學生目前的預約方式',k:'single',opts:[O('透過 LINE 由行政安排'),O('由老師直接安排'),O('依館別或課程而異',1)]},
+ {id:'q1_4',key:1,n:'1-5',t:'學生自行預約的開放程度',k:'single',opts:[O('老師開放時段，學生於時段內自行預約','彈性最高'),O('固定班由行政安排，其餘開放自行預約','固定學員不受影響'),O('維持現行方式','暫不調整')]},
+ {id:'q1_5',n:'1-6',t:'老師對學生自行預約的接受度（您的觀察）',k:'single',opts:[O('多數可接受'),O('約半數'),O('多數不接受'),O('尚未詢問')]},
+ {id:'q1_6',n:'1-7',t:'固定學員排課：負責人、所需時間與困難',k:'text'},
+ {id:'q1_7',n:'1-8',t:'現行取消與請假規則',k:'text',ph:'例：前一日 21:00 前取消不扣堂'},
+ {k:'group',t:'課程與師資'},
+ {id:'q1_8',n:'1-9',t:'現有課程類型',k:'multi',opts:[O('團體課'),O('一對一'),O('一對二'),O('其他',1)]},
+ {id:'q1_8b',n:'',t:'需個別處理的課卡情況',k:'multi',opts:[O('延期'),O('加堂'),O('轉讓'),O('暫停（如懷孕、受傷）'),O('退費')]},
+ {id:'q1_9',n:'1-10',t:'老師薪資計算方式',k:'single',opts:[O('按堂計算'),O('底薪＋堂數'),O('底薪＋堂數＋業績獎金'),O('其他',1)]},
+ {id:'q1_10',n:'1-11',t:'系統自動計算的範圍',k:'single',opts:[O('堂數'),O('堂數＋工時'),O('堂數＋工時＋獎金')]},
+ {k:'group',t:'多館管理與 LINE'},
+ {id:'q1_11',n:'1-12',t:'各館行政的資料權限',k:'single',opts:[O('僅可檢視本館'),O('可檢視四館，僅可編輯本館'),O('可檢視並編輯四館')],hint:'第二項便於跨館支援，同時避免誤改他館資料。'},
+ {id:'q1_12',n:'1-13',t:'官方 LINE 帳號配置',k:'single',opts:[O('維持單一帳號'),O('各館獨立帳號'),O('尚未決定，需評估利弊')]}
+]},
+{id:'s2',name:'收款與系統轉換',en:'Payment',intro:'收款設定與系統轉換時程。部分資訊需向會計或合約確認，未確定者請選「尚未確定」。',box:`<div class="infobox"><h3>收款服務商初步確認事項</h3><p class="sub">以下為向綠界業務確認的內容，供作答參考。</p><ul>
+<li><b>可串接</b>課程類服務可收款，並可與自建系統串接。</li>
+<li><b>撥款</b>一次付清或信用卡分期，手續費皆於交易後扣除，7 天後全額撥款。實際可動用的時間點，仍需依履約保證的辦理方式而定。</li>
+<li><b>四館分帳</b>同一統編可開設 1 個主帳號與 3 個商店代號，四館各自收款、各自對帳。</li>
+<li><b>並行</b>系統串接、LINE Pay 與現有刷卡連結可同時使用。</li>
+<li><b>履約保證</b>收款服務商不提供履約保證或價金保管，需另洽銀行辦理（信託或銀行保證）。</li></ul></div>`,qs:[
+ {id:'q2_1',key:1,n:'2-1',t:'是否開放信用卡分期',k:'single',opts:[O('開放（3／6／12 期）'),O('不開放，僅一次付清'),O('尚未確定')],hint:'分期可降低學員單次負擔；不論一次付清或分期，皆於 7 天後全額撥款，差異在手續費率。'},
+ {id:'q2_2',n:'2-2',t:'公司正式名稱與統一編號',k:'fields',f:['公司正式名稱','統一編號'],hint:'用於向收款服務商索取正式報價，並確認各館收款帳號的開設方式。進入收款串接階段前提供即可，現階段可略過。'},
+ {id:'q2_3',key:1,n:'2-3',t:'四館統一編號配置',k:'single',opts:[O('四館共用'),O('各館獨立'),O('部分共用',1)],hint:'共用統編可開設 1 個主帳號與 3 個商店代號，四館仍可分開收款與對帳。'},
+ {id:'q2_4',n:'2-4',t:'預付課程履約保證的現行做法',k:'single',opts:[O('已與銀行辦理'),O('由 17FIT 處理'),O('尚未確定',1)],hint:'履約保證為預付型課程的法定保障。收款服務商不代辦，需另洽銀行；辦理完成前，新系統暫不販售課卡。'},
+ {id:'q2_5',n:'2-5',t:'系統轉換時程資訊',k:'fields',f:['17FIT 合約到期日','未使用完畢的課卡數量（概估）','課卡最晚到期日'],ph:'未確定可填「尚未確定」'}
+]},
+{id:'s3',name:'生活選品品牌',en:'Brand',intro:'新品牌的定位與營運方式。視覺、標誌與商品設計由珮萱另行討論，不在本段範圍。',qs:[
+ {id:'q3_1',key:1,n:'3-1',t:'寄賣期間的品牌呈現方式',k:'single',opts:[O('不提及木蔓，以獨立品牌呈現'),O('以木蔓推薦或合作選品呈現','品牌名稱不含木蔓'),O('尚未決定，需要建議')],hint:'新品牌為獨立事業，前期於木蔓教室寄賣。呈現方式將影響學員接受度，以及日後拓展至教室以外通路的銜接。'},
+ {id:'q3_2',n:'3-2',t:'目標客群',k:'multi',opts:[O('現有學員'),O('學員的親友'),O('重視生活質感的一般消費者'),O('其他',1)]},
+ {id:'q3_3',n:'3-3',t:'首批品項類別',k:'multi',opts:[O('生活用品','如杯具、毛巾、收納袋'),O('運動用品','如止滑襪、彈力帶、水壺'),O('香氛、精油'),O('牌卡'),O('其他',1)]},
+ {id:'q3_3b',n:'',t:'首批品項數量',k:'select',opts:['1–3 項','4–6 項','7–10 項','10 項以上','尚未確定']},
+ {id:'q3_4',n:'3-4',t:'銷售通路',k:'multi',opts:[O('教室現場'),O('IG'),O('官網'),O('市集、快閃活動'),O('合作店家')]},
+ {id:'q3_5',n:'3-5',t:'品牌發展方向',k:'single',opts:[O('精緻少量，重視質感與故事'),O('規模化，日後進入大型通路'),O('先於教室試賣，再依反應決定')]},
+ {id:'q3_6',n:'3-6',t:'現有可運用資源',k:'multi',opts:[O('教室陳列空間'),O('合作廠商或供應商'),O('可支援的人力'),O('其他',1)]},
+ {id:'q3_7',n:'3-7',t:'初期投入預算',k:'fields',f:['預算範圍（概估）']},
+ {id:'q3_7b',n:'',t:'預期回本期間',k:'single',opts:[O('半年內'),O('一年內'),O('不設限，以建立品牌為優先')]},
+ {id:'q3_8',n:'3-8',t:'日常選品、庫存與銷售的負責人',k:'single',opts:[O('Rossa 本人'),O('指定同事'),O('外部人員'),O('尚未規劃')],hint:'品牌上市後的補貨、對帳與客服需明確權責，避免再次集中於經營者。'}
+]},
+{id:'s4',name:'合作方式',en:'Next',intro:'後續合作模式與導入時程。',qs:[
+ {id:'q4_1',n:'4-1',t:'現有工程合作對象',k:'single',opts:[O('有，合作穩定'),O('無'),O('有接觸，但未確認能力是否符合')]},
+ {id:'q4_2',n:'4-2',t:'系統上線後的維護安排',k:'single',opts:[O('委由 Inner Seed 負責'),O('內部人員處理'),O('尚未確定')],hint:'上線後仍有調整、修正與主機費用，需預先規劃權責。'},
+ {id:'q4_3',key:1,n:'4-3',t:'偏好的導入方式',k:'single',opts:[O('完整規劃後一次上線'),O('分階段導入，先以單館試行','試行順利再推廣至四館'),O('導入現成系統，搭配流程與規則梳理'),O('保留現行系統，優先改善單一痛點','如堂數核對')],hint:'各方案的時程與費用差異，將於確認會議中說明。'},
+ {id:'q4_4',n:'4-4',t:'期望啟用時間',k:'select',opts:['3 個月內','半年內','一年內','不設限，以完整度為優先']},
+ {id:'q4_4b',n:'',t:'優先試行的館別與原因',k:'text',short:1},
+ {id:'q4_5',n:'4-5',t:'後續是否可安排現場觀察或同仁訪談',k:'single',opts:[O('可以'),O('需先討論')],hint:'將於彙整回覆後，再確認是否需要安排。'}
+]}
+];
+const SLIDES=[
+{label:'文件說明',html:`<div class="cover"><div>
+<h1>木蔓體感皮拉提斯<br>系統與品牌需求確認</h1>
+<p class="sub">Inner Seed｜第一版｜2026 年 12 月</p>
+<p class="lead">本文件依據 12/11 會議內容進行需求梳理，並列出規劃前需確認的事項。回覆內容將作為服務藍圖與系統規劃的依據。</p></div>
+<figure class="logo"><img src="logo.jpg" alt="木蔓體感皮拉提斯標誌"></figure></div>
+<h2>進行流程</h2>
+<ol class="steps"><li><div><b>需求理解</b><small>約 5 分鐘</small>會議後的需求梳理。若有勘誤或補充，可直接於各頁下方輸入。</div></li>
+<li><div><b>需求問卷</b><small>約 30 分鐘</small>共五個段落。「優先回答」為下一階段必要資訊，其餘可視情況填寫。</div></li>
+<li><div><b>現況摘要</b><small>由 Inner Seed 彙整</small>彙整回覆，歸納主要卡點與優先處理項目。</div></li>
+<li><div><b>確認會議</b><small>實體會議</small>依摘要排定優先順序，確認系統與品牌的分階段規劃。</div></li></ol>
+<h2 style="margin-top:24px">收集範圍</h2>
+<ul class="collect"><li>營運規模與分工</li><li>決策權責</li><li>耗時環節</li><li>預約、課卡與堂數做法</li><li>收款與系統轉換條件</li><li>新品牌定位與資源</li></ul>`},
+{label:'需求理解',fb:1,html:`<h2>現況卡點</h2>
+<p>會議後的需求梳理，為初步判斷。若有勘誤或補充，請於下方輸入。</p>
+<div class="pains">
+<div class="pain"><h3><small>經營者</small>角色過載，時間被零碎事務占據</h3><p>Rossa 同時擔任老師、經營者、主管與行銷。雖已訂定分工規則，同事仍習慣直接請示，日常時間被零碎決策切割，<mark>重要事務難以推進</mark>，各角色也都難以做到理想狀態。</p></div>
+<div class="pain"><h3><small>組織</small>規模成長，管理制度未同步建立</h3><p>教室早期規模小、團隊關係緊密，多數事務口頭溝通即可。現已擴展至 4 館、50 餘人，標準與 SOP 尚未建立，<mark>缺乏可代為判斷的中間層</mark>，事務最終仍回到經營者。</p></div>
+<div class="pain"><h3><small>行政</small>培訓週期長，經驗難以傳承</h3><p>培訓約 1.5 個月，獨立作業需 3–6 個月。作業多仰賴經驗與口頭交接，人員異動即需重新培養。</p></div>
+<div class="pain"><h3><small>日常作業</small>重複性人工作業比重高</h3><p>每半月人工核對老師堂數；每月 21 日前人工排定固定學員；四館共用一組官方 LINE，由各館行政互相支援回覆，訊息量大時易有遺漏。</p></div>
+<div class="pain"><h3><small>系統</small>轉換牽動多項條件</h3><p>17FIT 無法指定開放預約日期，學生亦無法自行預約。舊資料、未使用課卡、履約保證與收款相互綁定，<mark>無法單點替換</mark>。</p></div>
+<div class="pain"><h3><small>行銷</small>缺乏專責</h3><p>目前委由友人協助，官網與廣告投放非其專長，成效不易追蹤。</p></div>
+</div>
+<p>本次規劃目標：<mark>優化流程</mark>、<mark>減少重複性人力作業</mark>、<mark>降低新進人員學習成本</mark>。</p>`},
+{label:'角色體驗',fb:1,html:`<h2>角色體驗</h2>
+<p>同一流程對不同角色的影響。</p>
+<div class="roles">${[['學生','需透過 LINE 詢問並等待行政回覆，才能確認預約','線上查看課表並自行預約，自動收到提醒'],['老師','每半月需與行政核對上課堂數','堂數與業績由系統自動計算'],['行政','規則仰賴記憶；固定學員排課與四館 LINE 回覆皆為人工作業','規則內建於系統，新進人員依流程操作即可'],['經營者','各類事務最終回到經營者處理','透過報表掌握各館狀況，僅處理例外事項']].map(r=>`<div class="role"><h3>${r[0]}</h3><dl><dt>現況</dt><dd>${r[1]}</dd><dt>目標</dt><dd>${r[2]}</dd></dl></div>`).join('')}</div>`},
+{label:'指標與前提',fb:1,html:`<h2>成效指標</h2>
+<p>作為各階段的檢核依據。</p>
+<ul class="metric"><li><b>新行政上手時間</b><span>現況約 3–6 個月</span></li><li><b>堂數核對人力</b><span>現況每半月人工核對，目標為零</span></li><li><b>每週請示經營者次數</b><span>現況尚無數據，於問卷 1-1 概估</span></li></ul>
+<h2 style="margin-top:28px">系統轉換前提</h2>
+<div class="pains">
+<div class="pain"><h3>資料、收款與履約保證相互綁定</h3><p>需整體規劃轉移方式，無法單點替換。</p></div>
+<div class="pain"><h3>履約保證需另行辦理</h3><p>收款服務商不提供此項，需另洽銀行。完成前，新系統暫不販售課卡。</p></div>
+<div class="pain"><h3>未使用課卡</h3><p>最長仍有一年效期，期間將有新舊系統並行。</p></div>
+<div class="pain"><h3>老師接受度</h3><p>開放學生自行預約，需取得老師共識。</p></div></div>`},
+{label:'導入規劃',fb:1,html:`<h2>建議導入順序</h2>
+<p>分階段導入，每階段確認前提條件後再進入下一階段，確保營運不中斷。</p>
+<ol class="road">${[['現況盤點','需求問卷，視需要安排現場觀察','目前階段',1],['服務藍圖','梳理四館流程，確立營運規則','前提：規則確認'],['單館試行','預約、堂數自動計算、LINE 通知','前提：試行館運作穩定'],['收款串接與四館導入','各館獨立收款與對帳','前提：履約保證方案確定'],['系統轉換完成','舊課卡轉移，停用 17FIT','前提：舊課卡結清、合約到期']].map(r=>`<li class="${r[3]?'on':''}"><div><b>${r[0]}</b><small>${r[1]}</small><em>${r[2]}</em></div></li>`).join('')}</ol>
+<p class="sub">暫定順序，將依問卷回覆調整。</p>`},
+{label:'填寫說明',html:`<h2>需求問卷</h2>
+<p>共五個段落，建議<mark>使用電腦一次完成</mark>。答案僅儲存於目前的瀏覽器；更換裝置、無痕模式、清除瀏覽紀錄或以 LINE 內建瀏覽器開啟，可能導致資料遺失。如需中途離開，請先至「完成」頁複製備份。</p>
+<ul class="list">${SECTIONS.map(s=>`<li>${s.name}<span>${s.qs.filter(q=>q.n).length} 題｜優先回答 ${s.qs.filter(q=>q.key).length} 題</span></li>`).join('')}</ul>
+<p>標示 <span class="key">優先回答</span> 者為下一階段必要資訊；其餘題目可簡答或略過。</p>
+<button class="go" data-go="form0">開始填寫</button>`}
+];
+const PAGES=[...SLIDES.map((s,i)=>({type:'slide',i,key:'slide'+i})),...SECTIONS.map((s,i)=>({type:'form',i,key:'form'+i})),{type:'done',key:'done'}];
+const NAV=[['需求理解','slide0'],...SECTIONS.map((s,i)=>[s.name,'form'+i]),['完成','done']];
+const KEY='muman-svd-v1';
+const FORM_TO='bisa2510@gmail.com';
+let S={p:0,a:{}};
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const main=$('main'),nav=$('nav');
+let tt;function save(){let ok=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){ok=false}}
+function toast(){const t=$('toast');if(!t)return;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1400)}
+function qHTML(q){
+ if(q.k==='group')return `<h3 class="grp">${esc(q.t)}</h3>`;
+ const a=S.a,kind={single:'單選',multi:q.max?`可複選，最多 ${q.max} 項`:'可複選',text:'簡答',fields:'填空',table:'填表',matrix:'每一項選一個',select:'下拉選單',rank:'排序，選三項'}[q.k];
+ let h=`<div class="q" data-qid="${q.id}"><h3>${q.n?`<em>${q.n}</em>`:''}<span class="qb"><span class="qt">${esc(q.t)}</span><span class="tags">${q.key?'<span class="key">優先回答</span>':''}<span class="kind">${kind}</span></span></span></h3>`;
+ if(q.k==='single'||q.k==='multi'){
+  const sel=q.k==='single'?[a[q.id]]:(a[q.id]||[]);
+  const short=q.opts.every(o=>!o.s&&o.t.length<9)&&q.k==='multi';
+  h+=`<div class="${short?'chips':'opts'}" data-q="${q.id}">`+q.opts.map((o,j)=>`<button type="button" class="opt" data-t="${q.k}" data-q="${q.id}" data-j="${j}"${o.other?' data-other="1"':''} aria-pressed="${sel.includes(j)}"><span class="mk"></span><span>${esc(o.t)}${o.s?`<small>${esc(o.s)}</small>`:''}</span></button>`).join('')+'</div>';
+  if(q.opts.some(o=>o.other))h+=`<div class="other"><label for="${q.id}_o">其他說明</label><input class="txt" id="${q.id}_o" data-k="${q.id}_o" value="${esc(a[q.id+'_o'])}"></div>`;
+ }else if(q.k==='text'){
+  h+=q.short?`<input class="txt" id="${q.id}" data-k="${q.id}" placeholder="${esc(q.ph||'')}" value="${esc(a[q.id])}">`:`<textarea class="txt" id="${q.id}" data-k="${q.id}" placeholder="${esc(q.ph||'')}">${esc(a[q.id])}</textarea>`;
+ }else if(q.k==='fields'){
+  h+='<div class="flds">'+q.f.map((f,j)=>`<div class="fld"><label for="${q.id}_${j}">${esc(f)}</label><input class="txt" id="${q.id}_${j}" data-k="${q.id}_${j}" placeholder="${esc(q.ph||'')}" value="${esc(a[q.id+'_'+j])}"></div>`).join('')+'</div>';
+ }else if(q.k==='table'){
+  h+=`<div class="tbl"><table><thead><tr>${q.cols.map(c=>`<th>${esc(c.t||c)}</th>`).join('')}</tr></thead><tbody>`+Array.from({length:q.rows},(_,r)=>`<tr data-r="第 ${r+1} 筆">${q.cols.map((c,ci)=>{const id=`${q.id}_r${r}c${ci}`,v=a[id]||'',lab=`第 ${r+1} 列 ${esc(c.t||c)}`;return c.opts?`<td data-l="${esc(c.t||c)}"><select class="sel" id="${id}" data-k="${id}" aria-label="${lab}"><option value="">請選擇</option>${c.opts.map(o=>`<option${v===o?' selected':''}>${esc(o)}</option>`).join('')}</select></td>`:`<td data-l="${esc(c.t||c)}"><input id="${id}" data-k="${id}" aria-label="${lab}" value="${esc(v)}"${c.num?' inputmode="numeric"':''}></td>`}).join('')}</tr>`).join('')+'</tbody></table></div>';
+ }else if(q.k==='matrix'){
+  h+='<div class="mx">'+q.rows.map((r,j)=>`<div><label for="${q.id}_${j}">${esc(r)}</label><select class="sel" id="${q.id}_${j}" data-k="${q.id}_${j}"><option value="">請選擇</option>${q.opts.map((o,oi)=>`<option value="${oi}"${String(a[q.id+'_'+j])===String(oi)?' selected':''}>${esc(o)}</option>`).join('')}</select></div>`).join('')+'</div>';
+ }else if(q.k==='rank'){
+  h+='<div class="mx">'+[0,1,2].map(r=>`<div><label for="${q.id}_${r}">第 ${r+1} 名</label><select class="sel" id="${q.id}_${r}" data-k="${q.id}_${r}"><option value="">請選擇</option>${q.opts.map((o,oi)=>`<option value="${oi}"${String(a[q.id+'_'+r])===String(oi)?' selected':''}>${esc(o)}</option>`).join('')}</select></div>`).join('')+'</div>';
+ }else if(q.k==='select'){
+  h+=`<select class="sel" id="${q.id}" data-k="${q.id}"><option value="">請選擇</option>${q.opts.map((o,oi)=>`<option value="${oi}"${String(a[q.id])===String(oi)?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ }
+ if(q.hint)h+=`<div class="hint"><b>說明</b>${esc(q.hint)}</div>`;
+ return h+'</div>';
+}
+function pager(){
+ const p=S.p,last=PAGES.length-1;
+ return `<div class="pager"><button type="button" data-step="-1" ${p===0?'hidden':''}>上一頁</button><span class="secp" id="secp"></span><button type="button" class="nx" data-step="1" ${p===last?'hidden':''}>${PAGES[p].type==='slide'&&p<SLIDES.length-1?'下一頁':p===last-1?'完成填寫':'下一段'}</button></div>`;
+}
+function answerText(q){
+ const a=S.a;
+ if(q.k==='single'){const v=a[q.id];let s=v==null?'':q.opts[v].t;if(a[q.id+'_o'])s+=`（${a[q.id+'_o']}）`;return s}
+ if(q.k==='multi'){let s=(a[q.id]||[]).map(j=>q.opts[j].t).join('、');if(a[q.id+'_o'])s+=`（${a[q.id+'_o']}）`;return s}
+ if(q.k==='text')return a[q.id]||'';
+ if(q.k==='select')return a[q.id]===''||a[q.id]==null?'':q.opts[a[q.id]];
+ if(q.k==='fields')return q.f.map((f,j)=>a[q.id+'_'+j]?`\n　・${f}：${a[q.id+'_'+j]}`:'').join('');
+ if(q.k==='rank')return [0,1,2].map(r=>{const v=a[q.id+'_'+r];return v===''||v==null?'':`\n　・第 ${r+1} 名：${q.opts[v]}`}).join('');
+ if(q.k==='matrix')return q.rows.map((r,j)=>{const v=a[q.id+'_'+j];return v===''||v==null?'':`\n　・${r}：${q.opts[v]}`}).join('');
+ if(q.k==='table'){let out='';for(let r=0;r<q.rows;r++){const c=q.cols.map((_,ci)=>a[q.id+'_r'+r+'c'+ci]||'');if(c.some(Boolean))out+=`\n　・${c.join('｜')}`}return out}
+ return '';
+}
+function exportText(){
+ const d=new Date(),pad=n=>String(n).padStart(2,'0');
+ let t=`木蔓體感皮拉提斯｜服務設計需求確認 回覆\n整理時間：${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}\n`;
+ const fbs=SLIDES.map((s,i)=>[s,S.a['fb'+i]]).filter(x=>x[1]);
+ t+=`\n【對我們理解的回饋】\n`+(fbs.length?fbs.map(([s,v])=>`・${s.label}：${v}`).join('\n'):'（未填）')+'\n';
+ SECTIONS.forEach(sec=>{t+=`\n【${sec.name}】\n`;sec.qs.filter(q=>q.k!=='group').forEach(q=>{const v=answerText(q);t+=`${q.n?q.n+' ':'　'}${q.t}\n→ ${v||'（未填）'}\n`})});
+ return t;
+}
+function counts(){const all=SECTIONS.flatMap(x=>x.qs).filter(q=>q.n);return[all.filter(isDone).length,all.length]}
+function render(){
+ const pg=PAGES[S.p];
+ nav.innerHTML=NAV.map(([n,k])=>{const cur=k===pg.key||(k==='slide0'&&pg.type==='slide');return`<button type="button" data-go="${k}" aria-current="${cur}">${n}</button>`}).join('')+`<label class="navsel"><span>目前段落</span><select id="navsel" class="sel" aria-label="切換段落">${NAV.map(([n,k])=>{const cur=k===pg.key||(k==='slide0'&&pg.type==='slide');return`<option value="${k}"${cur?' selected':''}>${n}</option>`}).join('')}</select></label>`;
+ $('navsel').onchange=e=>go(PAGES.findIndex(p=>p.key===e.target.value));
+ prog();
+ let h='';
+ if(pg.type==='slide'){
+  const s=SLIDES[pg.i];
+  h=`<div class="wrap"><article class="paper"><p class="eyebrow"><b>${s.label}</b><span>第 ${pg.i+1} 頁／共 ${SLIDES.length} 頁</span></p>${s.html}${s.fb?`<div class="fb"><label for="fb${pg.i}">勘誤或補充</label><textarea id="fb${pg.i}" data-k="fb${pg.i}" placeholder="選填">${esc(S.a['fb'+pg.i])}</textarea></div>`:''}</article></div>`;
+ }else if(pg.type==='form'){
+  const s=SECTIONS[pg.i];
+  h=`<div class="wrap"><article class="paper"><p class="eyebrow"><b>第 ${pg.i+1} 段／共 ${SECTIONS.length} 段</b><span>${s.qs.filter(q=>q.n).length} 題</span></p><div class="shead"><h2>${s.name}</h2><p>${s.intro}</p></div>${s.box||''}${s.qs.map(qHTML).join('')}</article></div>`;
+ }else{
+  const [d,a]=counts();
+  h=`<div class="wrap done"><article class="paper"><div class="shead"><h2>填寫完成</h2><p>確認內容後請點選「送出回覆」，回覆會直接寄給我們，畫面隨即清空。彙整後將與您約定確認會議時間。</p></div>
+  <p>已回答 ${d} ／ ${a} 題。未填題目可由各段「回去修改」補充；未完成前亦可先複製備份。</p>
+  <div class="acts"><button type="button" id="send">送出回覆</button><button type="button" class="ghost" id="copy">複製備份</button><button type="button" class="ghost" id="dl" hidden>下載文字檔</button></div><p class="msg" id="msg" role="status"></p>
+  ${SECTIONS.map((x,i)=>{const qs=x.qs.filter(q=>q.n),k=qs.filter(isDone).length;return`<section class="rev"><div class="revh"><h3>${x.name}<small>已回答 ${k}／${qs.length}</small></h3><button type="button" class="back" data-go="form${i}">回去修改</button></div><dl>${x.qs.filter(q=>q.k!=='group').map(q=>{const v=answerText(q).replace(/^\n/,'');return`<dt>${q.n?q.n+' ':''}${esc(q.t)}</dt><dd class="${v?'':'empty'}">${v?esc(v).replace(/\n/g,'<br>'):'未填'}</dd>`}).join('')}</dl></section>`}).join('')}
+  <details class="raw"><summary>純文字版本</summary><textarea id="out" readonly aria-label="回覆純文字">${esc(exportText())}</textarea></details></article></div>`;
+ }
+ main.innerHTML=h+`<p class="saved">答案僅儲存於目前的瀏覽器，請於同一裝置完成，或至「完成」頁複製備份。</p>`+pager();
+ if(pg.type==='done')setupDone();
+ main.querySelector('.paper')?.classList.add('anim');[...(main.querySelector('.paper')?.children||[])].forEach((el,i)=>el.style.setProperty('--i',Math.min(i,8)));
+ main.querySelectorAll('.steps,.collect,.pains,.roles,.metric,.road,.list').forEach(l=>[...l.children].forEach((el,i)=>el.style.setProperty('--s',i)));
+ nav.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest',inline:'center'});
+}
+async function setupDone(){
+ $('send').onclick=async()=>{const m=$('msg'),b=$('send');if(!confirm('確定送出？送出後此頁的填答會清空。'))return;b.disabled=true;m.textContent='送出中…';
+  try{const r=await fetch('https://formsubmit.co/ajax/'+FORM_TO,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'木蔓需求確認問卷回覆',_template:'box',_captcha:'false',回覆:exportText()})});const j=await r.json().catch(()=>({}));if(!r.ok||j.success===false||j.success==='false')throw new Error(j.message||r.status);
+   try{localStorage.removeItem(KEY)}catch(e){}S={p:0,a:{}};main.innerHTML='<div class="wrap done"><article class="paper"><div class="shead"><h2>已送出，謝謝您</h2><p>回覆已寄出，此頁的填答已清空。彙整後將與您約定確認會議時間。</p></div></article></div>';prog();scrollTo({top:0})}
+  catch(e){b.disabled=false;m.textContent='送出失敗，請稍後再試，或先按「複製備份」貼至 LINE。'}};
+ $('copy').onclick=async()=>{const m=$('msg');try{await navigator.clipboard.writeText(exportText());m.textContent='已複製，可貼至 LINE 回傳。'}catch(e){const o=$('out');o.closest('details').open=true;o.focus();o.select();m.textContent='此瀏覽器無法自動複製，已全選內容，請手動複製。'}};
+ try{const dl=await window.claude?.use?.('downloads');if(dl){const b=$('dl');if(!b)return;b.hidden=false;b.onclick=async()=>{try{await dl.save({filename:'木蔓需求確認回覆.txt',data:exportText()});$('msg').textContent='已下載。'}catch(e){$('msg').textContent='沒有下載，請改用複製。'}}}}catch(e){}
+}
+function isDone(q){return q.k==='single'?S.a[q.id]!=null:!!answerText(q)}
+function prog(){const all=SECTIONS.flatMap(x=>x.qs).filter(q=>q.n),d=all.filter(isDone).length;$('topbar').style.setProperty('--p',Math.round(d/all.length*100)+'%');document.querySelectorAll('.q[data-qid]').forEach(el=>{const q=all.find(x=>x.id===el.dataset.qid);if(q)el.classList.toggle('ok',isDone(q))});{const pg=PAGES[S.p],sp=$('secp');if(sp){if(pg.type==='form'){const qs=SECTIONS[pg.i].qs.filter(q=>q.n);sp.textContent=`本段 ${qs.filter(isDone).length}／${qs.length}`}else sp.textContent=''}}$('prog').style.width=Math.round(d/all.length*100)+'%';$('pct').textContent=`已回答 ${d}／${all.length} 題`;
+ SECTIONS.forEach((x,i)=>{const b=nav.querySelector(`[data-go="form${i}"]`);if(!b)return;const qs=x.qs.filter(q=>q.n),k=qs.filter(isDone).length;const lab=x.name+(k===qs.length?' ✓':k?` ${k}/${qs.length}`:'');b.textContent=lab;const o=document.querySelector(`#navsel option[value="form${i}"]`);if(o)o.textContent=lab})}
+function go(p){S.p=Math.max(0,Math.min(PAGES.length-1,p));save();render();scrollTo({top:0})}
+document.addEventListener('click',e=>{
+ const g=e.target.closest('[data-go]');if(g){go(PAGES.findIndex(p=>p.key===g.dataset.go));return}
+ const st=e.target.closest('[data-step]');if(st){go(S.p+Number(st.dataset.step));return}
+ const o=e.target.closest('.opt');if(!o)return;
+ const id=o.dataset.q,j=Number(o.dataset.j),q=SECTIONS.flatMap(s=>s.qs).find(x=>x.id===id);
+ if(q.k==='single'){S.a[id]=S.a[id]===j?null:j}
+ else{let arr=S.a[id]||[];if(arr.includes(j))arr=arr.filter(x=>x!==j);else{if(q.max&&arr.length>=q.max){o.animate?.([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:200});return}arr=[...arr,j]}S.a[id]=arr}
+ document.querySelectorAll(`.opt[data-q="${id}"]`).forEach(b=>{const jj=Number(b.dataset.j);b.setAttribute('aria-pressed',q.k==='single'?S.a[id]===jj:S.a[id].includes(jj))});
+ save();prog();toast();
+});
+document.addEventListener('input',e=>{const k=e.target.dataset?.k;if(!k)return;S.a[k]=e.target.value;save();prog();toast()});
+document.addEventListener('keydown',e=>{if(PAGES[S.p].type!=='slide'||/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName))return;if(e.key==='ArrowRight')go(S.p+1);if(e.key==='ArrowLeft')go(S.p-1)});
+function hot(){}
+let cmp=false;addEventListener('scroll',()=>{const c=scrollY>(cmp?20:80);if(c!==cmp){cmp=c;$('topbar').classList.toggle('compact',c)}},{passive:true});
+function start(d){
+ try{const ls=JSON.parse(localStorage.getItem(KEY)||'null');if(ls&&ls.a)S=ls}catch(e){}
+ if(d&&d.a)S=d;
+ window.claude?.hot?.snapshot?.(()=>S);
+ render();
+}
+const h=window.claude?.hot;
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
