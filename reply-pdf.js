@@ -24,7 +24,6 @@ const CSS=`
 .rp-grp{font-size:12px;font-weight:700;color:#5f7f4f;padding:12px 0 4px;border-bottom:2px solid #c1ff8c;margin-bottom:2px}
 .rp-q{padding:11px 0 11px;border-top:1px solid #e1e3e6}
 .rp-q.first,.rp-b:first-child>.rp-q:first-child{border-top:0}
-.rp-q.fb .rp-a{margin-left:0}
 .rp-h{display:flex;align-items:flex-start;margin-bottom:8px}
 .rp-n{flex:none;width:44px;height:21px;border-radius:11px;border:1px solid #d3d6da;font-size:12px;line-height:17px;font-weight:700;text-align:center;color:#6b6b6b;margin:2px 10px 0 0}
 .rp-n.ok{background:#c1ff8c;border-color:#262626;color:#262626}
@@ -42,6 +41,14 @@ const CSS=`
 .rp-none{color:#9a9da1;font-size:13px}
 .rp-r{display:flex;border-top:1px solid #eceef0;padding:6px 0}.rp-r:first-child{border-top:0}
 .rp-r span{flex:0 0 42%;padding-right:14px;color:#6b6b6b;font-size:13px}.rp-r b{flex:1;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere}
+.rp-fh{display:flex;align-items:center;font-size:16px;font-weight:700;padding:14px 0 8px;border-top:1px solid #e1e3e6}
+.rp-fh.first{border-top:0;padding-top:4px}
+.rp-lb{font-size:11.5px;font-weight:700;color:#6b6b6b;padding-bottom:4px}.rp-lb.me{color:#5f7f4f;padding-top:10px}
+.rp-og{display:flex;font-size:12.5px;line-height:1.65;padding:5px 0;border-top:1px solid #eceef0;color:#6b6b6b}
+.rp-og b{flex:0 0 32%;padding-right:16px;color:#262626;font-weight:700}.rp-og b small{display:block;font-size:11px;color:#5f7f4f}
+.rp-og span{flex:1}
+.rp-oh{font-size:12px;font-weight:700;color:#5f7f4f;padding:8px 0 4px}
+.rp-fx{background:#effde2;border-left:4px solid #c1ff8c;border-radius:4px;padding:10px 14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
 .rp-tb{width:100%;border-collapse:collapse;font-size:13.5px}
 .rp-tb th{font-size:11.5px;color:#6b6b6b;text-align:left;font-weight:700;background:#f2f3f5;padding:5px 10px}
 .rp-tb td{border-bottom:1px solid #e1e3e6;padding:6px 10px;overflow-wrap:anywhere}
@@ -84,10 +91,22 @@ function blocks({title,client,sections,feedback,a,isDone,stamp}){
  out.push(`<div class="rp-cover"><div><img class="is" src="is-logo.png" alt=""><h1>${esc(client)}<br>${esc(title)}</h1></div><img class="mm" src="logo.jpg" alt=""></div>
  <div class="rp-meta"><div><small>填寫單位</small><b>${esc(client)}</b></div><div><small>送出時間</small><b>${esc(stamp)}</b></div><div><small>完成度</small><b>已回答 ${all.filter(isDone).length}／${all.length} 題</b></div></div>`);
  const sec=(n,s)=>`<div class="rp-sec"><i></i><h2>${esc(n)}${s?`<small>${s}</small>`:''}</h2></div>`;
- const push=(lead,head,parts,first,cls='')=>parts.forEach((p,i)=>out.push(i?`<div class="rp-a" style="padding-bottom:8px${cls?';margin-left:0':''}">${p}</div>`:`${lead}<div class="rp-q${first?' first':''}${cls}">${head}<div class="rp-a">${p}</div></div>`));
+ const push=(lead,head,parts,first)=>parts.forEach((p,i)=>out.push(i?`<div class="rp-a" style="padding-bottom:8px">${p}</div>`:`${lead}<div class="rp-q${first?' first':''}">${head}<div class="rp-a">${p}</div></div>`));
  let lead=sec('需求理解的勘誤與補充');
  if(!feedback.length)out.push(lead+'<div class="rp-none">未填</div>');
- feedback.forEach(([l,v],i)=>{push(lead,`<div class="rp-h"><span class="rp-t">${esc(l)}</span></div>`,chunks(v).map(t=>`<div class="rp-x">${esc(t)}</div>`),!i,' fb');lead=''});
+ feedback.forEach(([l,v,orig=[]],i)=>{
+  const at=out.length;
+  lead+=`<div class="rp-fh${i?'':' first'}">${esc(l)}</div>`;
+  if(orig.length)lead+='<div class="rp-lb">文件原文</div>';
+  orig.forEach(o=>{
+   if(o.head){lead+=`<div class="rp-oh">${esc(o.head)}</div>`;return}
+   out.push(`${lead}<div class="rp-og"><b>${o.tag?`<small>${esc(o.tag)}</small>`:''}${esc(o.title)}</b><span>${o.text.map(esc).join('<br>')}</span></div>`);lead='';
+  });
+  chunks(v).forEach((t,k)=>{out.push(`${lead}${k?'<div style="height:6px"></div>':'<div class="rp-lb me">客戶的勘誤與補充</div>'}<div class="rp-fx">${esc(t)}</div>`);lead=''});
+  /* 原文與回覆盡量排在同一頁：標記這一組有幾個區塊 */
+  out[at]=`<!--keep:${out.length-at}-->`+out[at];
+  out.push('<div style="height:10px"></div>');
+ });
  sections.forEach(s=>{
   const qs=s.qs.filter(q=>q.n);lead=sec(s.name,`已回答 ${qs.filter(isDone).length}／${qs.length} 題`);let first=true;
   s.qs.forEach(q=>{
@@ -120,7 +139,9 @@ async function build(d){
   const f='"Noto Sans TC"',txt=probe.textContent+'0123456789／｜頁共第需求確認回覆';
   await limit(Promise.all([document.fonts?.load?.(`400 14px ${f}`,txt),document.fonts?.load?.(`700 14px ${f}`,txt),...[...probe.querySelectorAll('img')].map(i=>i.decode().catch(()=>{}))]).catch(()=>{}),8000);
   page();
-  for(const e of els){
+  for(let i=0;i<els.length;i++){
+   const e=els[i],keep=+(list[i].match(/^<!--keep:(\d+)-->/)||[])[1]||0;
+   if(keep&&body.children.length){const need=els.slice(i,i+keep).reduce((n,x)=>n+x.offsetHeight,0);if(need<=max&&body.offsetHeight+need>max)page()}
    body.append(e);
    if(body.offsetHeight>max&&body.children.length>1){page();body.append(e)}
    if(body.offsetHeight>max)pages.at(-1).style.height=(body.offsetHeight+BODY_TOP+48)+'px';

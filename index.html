@@ -375,17 +375,29 @@ function answerText(q){
  if(q.k==='table'){let out='';for(let r=0;r<q.rows;r++){const c=q.cols.map((_,ci)=>a[q.id+'_r'+r+'c'+ci]||'');if(c.some(Boolean))out+=`\n　・${c.join('｜')}`}return out}
  return '';
 }
-function exportText(){
+/* 從說明頁擷取原文，讓勘誤補充能對照到它在回應什麼 */
+function original(i){
+ const d=new DOMParser().parseFromString(SLIDES[i].html,'text/html'),t=(e,q)=>(q?e.querySelector(q):e)?.textContent.trim()||'';
+ const heads=d.querySelectorAll('h2').length>1,out=[];
+ d.querySelectorAll('h2,.pain,.role,.metric li,.road li').forEach(e=>{
+  if(e.matches('h2')){if(heads)out.push({head:t(e)});return}
+  if(e.matches('.pain')){const tag=t(e,'h3 small');out.push({tag,title:t(e,'h3').slice(tag.length),text:[t(e,'p')]})}
+  else if(e.matches('.role')){const dt=[...e.querySelectorAll('dt')];out.push({title:t(e,'h3'),text:dt.map(x=>`${t(x)}：${t(x.nextElementSibling)}`)})}
+  else out.push({title:t(e,'b'),text:[t(e,'span,small'),t(e,'em')].filter(Boolean)});
+ });
+ return out;
+}
+function exportText(withOriginal){
  const d=new Date(),pad=n=>String(n).padStart(2,'0');
  let t=`木蔓體感皮拉提斯｜服務設計需求確認 回覆\n整理時間：${d.getFullYear()}/${pad(d.getMonth()+1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}\n`;
  const fbs=SLIDES.map((s,i)=>[s,S.a['fb'+i]]).filter(x=>x[1]);
- t+=`\n【對我們理解的回饋】\n`+(fbs.length?fbs.map(([s,v])=>`・${s.label}：${v}`).join('\n'):'（未填）')+'\n';
+ t+=`\n【對我們理解的回饋】\n`+(fbs.length?fbs.map(([s,v])=>withOriginal?`\n■ ${s.label}\n〔文件原文〕\n${original(SLIDES.indexOf(s)).map(o=>o.head?`【${o.head}】`:`・${o.tag?o.tag+'｜':''}${o.title}：${o.text.join('／')}`).join('\n')}\n〔客戶的勘誤與補充〕\n${v}`:`・${s.label}：${v}`).join('\n'):'（未填）')+'\n';
  SECTIONS.forEach(sec=>{t+=`\n【${sec.name}】\n`;sec.qs.filter(q=>q.k!=='group').forEach(q=>{const v=answerText(q);t+=`${q.n?q.n+' ':'　'}${q.t}\n→ ${v||'（未填）'}\n`})});
  return t;
 }
 async function replyPDF(){
  const d=new Date(),z=n=>String(n).padStart(2,'0'),ymd=[d.getFullYear(),z(d.getMonth()+1),z(d.getDate())],hm=[z(d.getHours()),z(d.getMinutes())];
- const blob=await ReplyPDF.build({client:'木蔓體感皮拉提斯',title:'系統與品牌需求確認回覆',sections:SECTIONS,feedback:SLIDES.map((s,i)=>[s.label,S.a['fb'+i]]).filter(x=>x[1]),a:S.a,isDone,stamp:`${ymd.join('/')} ${hm.join(':')}`});
+ const blob=await ReplyPDF.build({client:'木蔓體感皮拉提斯',title:'系統與品牌需求確認回覆',sections:SECTIONS,feedback:SLIDES.map((s,i)=>[s.label,S.a['fb'+i],original(i)]).filter(x=>x[1]),a:S.a,isDone,stamp:`${ymd.join('/')} ${hm.join(':')}`});
  return new File([blob],`movement-reply-${ymd.join('')}-${hm.join('')}.pdf`,{type:'application/pdf'});
 }
 /* FormSubmit 實測（12/24）：/ajax/ 會直接丟掉附件；一般端點可附檔，但內文太長時會回 200 卻不寄信，只有轉址回 _next 才代表真的寄出。
@@ -395,7 +407,7 @@ async function sendReply(pdf){
  if(pdf){
   const next=new URL('?sent=1',location.href.split(/[?#]/)[0]).href,[d,a]=counts();
   f.append('_next',next);f.append('回覆',`已回答 ${d}／${a} 題，完整內容請見附件 PDF；文字檔可用於複製。`);
-  f.append('attachment',pdf,pdf.name);f.append('text',new File(['\ufeff'+exportText()],pdf.name.replace('.pdf','.txt'),{type:'text/plain'}));
+  f.append('attachment',pdf,pdf.name);f.append('text',new File(['\ufeff'+exportText(true)],pdf.name.replace('.pdf','.txt'),{type:'text/plain'}));
   const r=await fetch(url+FORM_TO,{method:'POST',body:f});
   if(!r.ok||r.url!==next)throw new Error('attachment '+r.status);
   return;
