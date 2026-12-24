@@ -212,6 +212,7 @@ nav button{transition:background .2s,border-color .2s,color .2s}
 <div class="topbar" id="topbar"><header><img class="islogo" src="is-logo.png" alt="Inner Seed"><span>木蔓體感皮拉提斯｜需求確認</span><div class="bar" aria-hidden="true"><i id="prog"></i></div><span class="pct" id="pct">0%</span></header>
 <nav id="nav" aria-label="章節"></nav></div>
 <main id="main"><div class="form"><p>載入中…</p></div></main>
+<script src="reply-pdf.js"></script>
 <script>
 {
 const O=(t,s)=>({t,s:s===1?undefined:s,other:s===1});
@@ -382,6 +383,27 @@ function exportText(){
  SECTIONS.forEach(sec=>{t+=`\n【${sec.name}】\n`;sec.qs.filter(q=>q.k!=='group').forEach(q=>{const v=answerText(q);t+=`${q.n?q.n+' ':'　'}${q.t}\n→ ${v||'（未填）'}\n`})});
  return t;
 }
+async function replyPDF(){
+ const d=new Date(),z=n=>String(n).padStart(2,'0'),ymd=[d.getFullYear(),z(d.getMonth()+1),z(d.getDate())],hm=[z(d.getHours()),z(d.getMinutes())];
+ const blob=await ReplyPDF.build({client:'木蔓體感皮拉提斯',title:'系統與品牌需求確認回覆',sections:SECTIONS,feedback:SLIDES.map((s,i)=>[s.label,S.a['fb'+i]]).filter(x=>x[1]),a:S.a,isDone,stamp:`${ymd.join('/')} ${hm.join(':')}`});
+ return new File([blob],`movement-reply-${ymd.join('')}-${hm.join('')}.pdf`,{type:'application/pdf'});
+}
+/* FormSubmit 實測（12/24）：/ajax/ 會直接丟掉附件；一般端點可附檔，但內文太長時會回 200 卻不寄信，只有轉址回 _next 才代表真的寄出。
+   所以附 PDF 時內文只放摘要，全文另附文字檔；沒有轉址就視為失敗，改用 /ajax/ 寄純文字。 */
+async function sendReply(pdf){
+ const f=new FormData(),url='https://formsubmit.co/';f.append('_subject','木蔓需求確認問卷回覆');f.append('_template','box');f.append('_captcha','false');
+ if(pdf){
+  const next=new URL('?sent=1',location.href.split(/[?#]/)[0]).href,[d,a]=counts();
+  f.append('_next',next);f.append('回覆',`已回答 ${d}／${a} 題，完整內容請見附件 PDF；文字檔可用於複製。`);
+  f.append('attachment',pdf,pdf.name);f.append('text',new File(['\ufeff'+exportText()],pdf.name.replace('.pdf','.txt'),{type:'text/plain'}));
+  const r=await fetch(url+FORM_TO,{method:'POST',body:f});
+  if(!r.ok||r.url!==next)throw new Error('attachment '+r.status);
+  return;
+ }
+ f.append('回覆',exportText());
+ const r=await fetch(url+'ajax/'+FORM_TO,{method:'POST',headers:{Accept:'application/json'},body:f}),j=await r.json().catch(()=>({}));
+ if(!r.ok||String(j.success)!=='true')throw new Error(j.message||r.status);
+}
 function counts(){const all=SECTIONS.flatMap(x=>x.qs).filter(q=>q.n);return[all.filter(isDone).length,all.length]}
 function render(){
  const pg=PAGES[S.p];
@@ -399,7 +421,7 @@ function render(){
   const [d,a]=counts();
   h=`<div class="wrap done"><article class="paper"><div class="shead"><h2>填寫完成</h2><p>確認內容後請點選「送出回覆」，回覆會直接寄給我們，畫面隨即清空。彙整後將與您約定確認會議時間。</p></div>
   <p>已回答 ${d} ／ ${a} 題。未填題目可由各段「回去修改」補充；未完成前亦可先複製備份。</p>
-  <div class="acts"><button type="button" id="send">送出回覆</button><button type="button" class="ghost" id="copy">複製備份</button><button type="button" class="ghost" id="dl" hidden>下載文字檔</button></div><p class="msg" id="msg" role="status"></p>
+  <div class="acts"><button type="button" id="send">送出回覆</button><button type="button" class="ghost" id="copy">複製備份</button><button type="button" class="ghost" id="dl">下載 PDF 留存</button></div><p class="msg" id="msg" role="status"></p>
   ${SECTIONS.map((x,i)=>{const qs=x.qs.filter(q=>q.n),k=qs.filter(isDone).length;return`<section class="rev"><div class="revh"><h3>${x.name}<small>已回答 ${k}／${qs.length}</small></h3><button type="button" class="back" data-go="form${i}">回去修改</button></div><dl>${x.qs.filter(q=>q.k!=='group').map(q=>{const v=answerText(q).replace(/^\n/,'');return`<dt>${q.n?q.n+' ':''}${esc(q.t)}</dt><dd class="${v?'':'empty'}">${v?esc(v).replace(/\n/g,'<br>'):'未填'}</dd>`}).join('')}</dl></section>`}).join('')}
   <details class="raw"><summary>純文字版本</summary><textarea id="out" readonly aria-label="回覆純文字">${esc(exportText())}</textarea></details></article></div>`;
  }
@@ -410,12 +432,18 @@ function render(){
  nav.querySelector('[aria-current=true]')?.scrollIntoView({block:'nearest',inline:'center'});
 }
 async function setupDone(){
- $('send').onclick=async()=>{const m=$('msg'),b=$('send');if(!confirm('確定送出？送出後此頁的填答會清空。'))return;b.disabled=true;m.textContent='送出中…';
-  try{const r=await fetch('https://formsubmit.co/ajax/'+FORM_TO,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({_subject:'木蔓需求確認問卷回覆',_template:'box',_captcha:'false',回覆:exportText()})});const j=await r.json().catch(()=>({}));if(!r.ok||j.success===false||j.success==='false')throw new Error(j.message||r.status);
+ window.ReplyPDF?.load().catch(()=>{});
+ $('send').onclick=async()=>{const m=$('msg'),b=$('send');if(!confirm('確定送出？送出後此頁的填答會清空。'))return;b.disabled=true;m.textContent='正在整理回覆，約需數秒，請勿關閉此頁…';
+  let pdf=null;try{pdf=await replyPDF()}catch(e){console.error(e)}
+  m.textContent='送出中…';
+  try{try{await sendReply(pdf)}catch(e){if(!pdf)throw e;await sendReply(null)}
    try{localStorage.removeItem(KEY)}catch(e){}S={p:0,a:{}};main.innerHTML='<div class="wrap done"><article class="paper"><div class="shead"><h2>已送出，謝謝您</h2><p>回覆已寄出，此頁的填答已清空。彙整後將與您約定確認會議時間。</p></div></article></div>';prog();scrollTo({top:0})}
-  catch(e){b.disabled=false;m.textContent='送出失敗，請稍後再試，或先按「複製備份」貼至 LINE。'}};
+  catch(e){b.disabled=false;m.textContent='送出失敗，填答仍保留在此頁。請稍後再試，或按「下載 PDF 留存」後以 LINE 傳給我們。'}};
  $('copy').onclick=async()=>{const m=$('msg');try{await navigator.clipboard.writeText(exportText());m.textContent='已複製，可貼至 LINE 回傳。'}catch(e){const o=$('out');o.closest('details').open=true;o.focus();o.select();m.textContent='此瀏覽器無法自動複製，已全選內容，請手動複製。'}};
- try{const dl=await window.claude?.use?.('downloads');if(dl){const b=$('dl');if(!b)return;b.hidden=false;b.onclick=async()=>{try{await dl.save({filename:'木蔓需求確認回覆.txt',data:exportText()});$('msg').textContent='已下載。'}catch(e){$('msg').textContent='沒有下載，請改用複製。'}}}}catch(e){}
+ $('dl').onclick=async()=>{const m=$('msg'),b=$('dl');b.disabled=true;m.textContent='正在產生 PDF…';
+  try{const f=await replyPDF(),u=URL.createObjectURL(f),l=document.createElement('a');l.href=u;l.download=f.name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);m.textContent='PDF 已產生。'}
+  catch(e){m.textContent='此瀏覽器無法產生 PDF，請改用「複製備份」。'}
+  b.disabled=false};
 }
 function isDone(q){return q.k==='single'?S.a[q.id]!=null:!!answerText(q)}
 function prog(){const all=SECTIONS.flatMap(x=>x.qs).filter(q=>q.n),d=all.filter(isDone).length;$('topbar').style.setProperty('--p',Math.round(d/all.length*100)+'%');document.querySelectorAll('.q[data-qid]').forEach(el=>{const q=all.find(x=>x.id===el.dataset.qid);if(q)el.classList.toggle('ok',isDone(q))});{const pg=PAGES[S.p],sp=$('secp');if(sp){if(pg.type==='form'){const qs=SECTIONS[pg.i].qs.filter(q=>q.n);sp.textContent=`本段 ${qs.filter(isDone).length}／${qs.length}`}else sp.textContent=''}}$('prog').style.width=Math.round(d/all.length*100)+'%';$('pct').textContent=`已回答 ${d}／${all.length} 題`;
